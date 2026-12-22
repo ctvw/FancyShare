@@ -1,0 +1,66 @@
+<Window x:Class="FancyShare.Views.ZoneEditorOverlay"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="FancyShare zone editor"
+        WindowStyle="None" AllowsTransparency="True" ResizeMode="NoResize"
+        Background="Transparent" ShowInTaskbar="False" Topmost="True"
+        Left="-32000" Top="-32000" Width="100" Height="100"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+    <Grid>
+        <!-- Dimmed desktop + zones -->
+        <Canvas x:Name="Surface" Background="#8C000000" ClipToBounds="True" />
+
+        <!-- Monitor label -->
+        <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="20"
+                Padding="12,6" CornerRadius="6" Background="#B0000000" IsHitTestVisible="False">
+            <TextBlock x:Name="MonitorLabel" Foreground="White" FontSize="14" />
+        </Border>
+
+        <!-- Toolbar -->
+        <Border x:Name="Toolbar" Cursor="SizeAll" MouseLeftButtonDown="Toolbar_MouseDown" MouseMove="Toolbar_MouseMove" MouseLeftButtonUp="Toolbar_MouseUp" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0"
+                Padding="16,12" CornerRadius="10"
+                Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.45" />
+            </Border.Effect>
+            <StackPanel>
+                <WrapPanel x:Name="ToolbarRow">
+                    <TextBlock Text="Layout" VerticalAlignment="Center" Margin="0,0,12,0" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <ui:Button x:Name="ColumnsBtn" Cursor="Hand" Content="Columns" Icon="{ui:SymbolIcon ColumnTriple24}" Margin="0,0,6,0" Click="Columns_Click" />
+                    <ui:Button x:Name="RowsBtn" Cursor="Hand" Content="Rows" Icon="{ui:SymbolIcon RowTriple24}" Margin="0,0,6,0" Click="Rows_Click" />
+                    <ui:Button x:Name="GridBtn" Cursor="Hand" Content="Grid" Icon="{ui:SymbolIcon Grid24}" Margin="0,0,6,0" Click="Grid_Click" />
+                    <ui:Button x:Name="PriorityBtn" Cursor="Hand" Content="Priority" Icon="{ui:SymbolIcon Star24}" Margin="0,0,6,0" Click="Priority_Click" />
+                    <ui:Button x:Name="WideBtn" Cursor="Hand" Content="16:9 + 8:9 sides" Icon="{ui:SymbolIcon Desktop24}" Margin="0,0,6,0" Click="Wide_Click"
+                               ToolTip="For 32:9 monitors: a centered 16:9 zone with an 8:9 zone on each side. Exact pixel sizes, no spacing." />
+                    <ui:Button Cursor="Hand" Content="Add centered" Icon="{ui:SymbolIcon AlignCenterHorizontal24}" Margin="0,0,6,0" Click="Center_Click"
+                               ToolTip="Add a full-height 16:9 zone centered on this monitor. It may overlap other zones." />
+                    <ui:Button Cursor="Hand" Content="Clear" Icon="{ui:SymbolIcon Delete24}" Margin="0,0,18,0" Click="Clear_Click" />
+
+                    <TextBlock Text="Zones" VerticalAlignment="Center" Margin="0,0,6,0"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <ui:Button Cursor="Hand" Icon="{ui:SymbolIcon Subtract24}" Click="CountDown_Click" ToolTip="Fewer zones" Padding="8,6" />
+                    <TextBlock x:Name="CountText" Text="3" MinWidth="34" TextAlignment="Center" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <ui:Button Cursor="Hand" Icon="{ui:SymbolIcon Add24}" Click="CountUp_Click" ToolTip="More zones" Padding="8,6" Margin="0,0,18,0" />
+
+                    <TextBlock Text="Spacing" VerticalAlignment="Center" Margin="0,0,6,0"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <ui:Button Cursor="Hand" Icon="{ui:SymbolIcon Subtract24}" Click="SpacingDown_Click" ToolTip="Less spacing" Padding="8,6" />
+                    <TextBlock x:Name="SpacingText" Text="8 px" MinWidth="52" TextAlignment="Center" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <ui:Button Cursor="Hand" Icon="{ui:SymbolIcon Add24}" Click="SpacingUp_Click" ToolTip="More spacing" Padding="8,6" Margin="0,0,18,0" />
+
+                    <ui:Button Cursor="Hand" Content="Save" Appearance="Primary" Icon="{ui:SymbolIcon Checkmark24}" Margin="0,0,6,0" Click="Save_Click" />
+                    <ui:Button Cursor="Hand" Content="Cancel" Icon="{ui:SymbolIcon Dismiss24}" Click="Cancel_Click" />
+                </WrapPanel>
+                <TextBlock x:Name="Feedback" Width="{Binding ActualWidth, ElementName=ToolbarRow}" HorizontalAlignment="Left" Margin="0,10,0,0" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"
+                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Text="" />
+                <TextBlock Width="{Binding ActualWidth, ElementName=ToolbarRow}" HorizontalAlignment="Left" Margin="0,6,0,0" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Text="Zones = how many zones the Columns/Rows/Grid/Priority templates create; changing it or Spacing re-applies the last template. Drag on empty space to draw a zone · drag a zone to move · drag edges to resize · double-click to rename · right-click to split or delete · hold Alt to disable snapping · Ctrl+S save · Esc cancel" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

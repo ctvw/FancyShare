@@ -1,0 +1,23 @@
+# After each published release, open a pull request on microsoft/winget-pkgs
+# that bumps ctvw.FancyShare to the new version.
+#
+# One-time setup:
+#   1. The first version must already be in winget-pkgs (submit it with `wingetcreate new`).
+#   2. Fork microsoft/winget-pkgs to the ctvw account.
+#   3. Create a classic GitHub token with the `public_repo` scope and save it in this
+#      repo as the Actions secret WINGET_TOKEN.
+name: Publish to winget
+
+on:
+  release:
+    types: [released]
+
+jobs:
+  winget:
+    runs-on: windows-latest
+    steps:
+      - uses: vedantmgoyal9/winget-releaser@main
+        with:
+          identifier: ctvw.FancyShare
+          installers-regex: 'FancyShare-Setup-.*\.exe$'
+          token: ${{ secrets.WINGET_TOKEN }}

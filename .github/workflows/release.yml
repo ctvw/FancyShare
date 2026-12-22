@@ -1,0 +1,58 @@
+# Push a tag like v1.2.3 to build FancyShare and publish a GitHub Release with:
+#   FancyShare-Setup-1.2.3.exe   (installer, used by winget and install.ps1)
+#   FancyShare-1.2.3-portable.exe (single self-contained exe, no install)
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Version from tag
+        id: ver
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v')
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Publish (self-contained, single file)
+        shell: pwsh
+        run: >
+          dotnet publish FancyShare/FancyShare.csproj -c Release -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none
+          -p:Version=${{ steps.ver.outputs.version }}
+          -o out
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc /DAppVersion=${{ steps.ver.outputs.version }} /DSourceDir=..\out installer\FancyShare.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item out\FancyShare.exe "installer\Output\FancyShare-${{ steps.ver.outputs.version }}-portable.exe"
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            installer/Output/FancyShare-Setup-${{ steps.ver.outputs.version }}.exe
+            installer/Output/FancyShare-${{ steps.ver.outputs.version }}-portable.exe
